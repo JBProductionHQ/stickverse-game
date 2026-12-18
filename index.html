@@ -1,210 +1,572 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#1b120e">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#101827">
 <title>STICKVERSE | JB PRODUCTION</title>
 <style>
-:root{--gold:#f5c477;--cream:#fff0d5;--ink:#1b120e;--wood:#6b3d23;--panel:#24170f}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#120d0a;color:var(--cream);font-family:system-ui,Arial,sans-serif}
-#shell{position:relative;width:min(100vw,177.78vh);height:min(56.25vw,100vh);margin:auto;overflow:hidden;background:#1b120e;box-shadow:0 0 45px #000}
-canvas{width:100%;height:100%;display:block}
-.screen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:clamp(10px,2.5vw,30px);background:linear-gradient(120deg,#120c0bdc,#1b120ec9);overflow:auto}
-.hidden{display:none!important}
-.panel{width:min(820px,96%);max-height:96%;overflow:auto;text-align:center;padding:clamp(16px,3vw,32px);border:1px solid #bd874a;border-radius:22px;background:linear-gradient(145deg,#57371fef,#21150ff5);box-shadow:0 20px 70px #0009}
-.brand{font-size:clamp(34px,7vw,76px);font-weight:1000;letter-spacing:.09em;color:#ffd58f;text-shadow:0 4px #70401f,0 0 24px #ffbd65;line-height:1.05}
-.eyebrow{font-size:clamp(10px,1.5vw,15px);letter-spacing:.22em;color:#f0c58d;text-transform:uppercase;margin:8px 0 18px}
-h2{margin:0 0 10px;color:#ffd58f;font-size:clamp(21px,3vw,34px)}
-p{line-height:1.55;color:#f4dfc1;font-size:clamp(12px,1.6vw,16px)}
-button{border:1px solid #ffe0a8;border-radius:12px;padding:12px 20px;background:linear-gradient(#ffda99,#d68d3d);color:#2a170b;font-weight:950;letter-spacing:.04em;cursor:pointer;font-size:clamp(12px,1.5vw,16px);box-shadow:0 4px #75421f}
-button:active{transform:translateY(2px);box-shadow:0 2px #75421f}
-button.secondary{background:#302016;color:#ffe2b2;border-color:#b9854c;box-shadow:0 4px #120c08}
-.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
-.hero-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:18px 0}
-.hero-card{border:1px solid #9f7043;background:#2b1b12;border-radius:14px;padding:12px 5px;cursor:pointer}
-.hero-card.selected{outline:3px solid #ffd17f;background:#68401f}
-.hero-art{height:65px;display:grid;place-items:center;font-size:43px}
-.hero-card b{display:block;font-size:clamp(10px,1.4vw,15px)}
-.hero-card small{display:block;color:#e7c9a2;font-size:clamp(8px,1.1vw,11px);margin-top:4px}
-.story{max-width:680px;margin:12px auto;padding:14px 18px;border-left:3px solid #f5c477;background:#24170f88;text-align:left;border-radius:0 12px 12px 0}
-.story p{margin:5px 0}
-.hud{position:absolute;inset:0;pointer-events:none}
-.top{position:absolute;top:2%;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.logo-mini{font-weight:1000;letter-spacing:.12em;color:#ffda9a;text-shadow:0 2px #5b321a;font-size:clamp(12px,2vw,22px)}
-.stats{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.stat{background:#1c120edc;border:1px solid #a77742;border-radius:999px;padding:5px 10px;font-size:clamp(9px,1.25vw,14px);font-weight:800}
-#toast{position:absolute;top:13%;left:50%;transform:translateX(-50%);background:#21150ee8;border:1px solid #d29a57;border-radius:12px;padding:8px 14px;font-size:clamp(10px,1.4vw,15px);text-align:center;max-width:90%;white-space:normal}
-.controls{position:absolute;bottom:2%;left:2%;right:2%;display:flex;justify-content:space-between;pointer-events:none}
-.group{display:flex;gap:8px;pointer-events:auto}
-.ctrl{width:clamp(42px,6.5vw,68px);height:clamp(42px,6.5vw,68px);padding:0;border-radius:50%;background:#25170fdf;color:#ffe1ad;border:2px solid #d39b58;box-shadow:0 4px #63391f;touch-action:none}
-.ctrl.attack{background:#8c3c24ed}
-.hint{font-size:clamp(9px,1.2vw,12px);color:#e6c59a;margin-top:12px}
-.bar{height:9px;border-radius:10px;background:#4b3020;overflow:hidden;margin:7px 0}
-.bar>span{display:block;height:100%;background:linear-gradient(90deg,#f5b75b,#ffe2a2);width:0}
-#pauseBtn{position:absolute;right:2%;bottom:13%;pointer-events:auto;padding:8px 12px}
-@media(max-width:600px){.hero-grid{gap:5px}.hero-card{padding:7px 2px}.hero-art{height:42px;font-size:30px}.panel{padding:14px}.stat{padding:4px 7px}}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101827;color:white;font-family:Arial,sans-serif;touch-action:none}
+#game{position:relative;width:100%;height:100%;overflow:hidden;background:#101827}
+canvas{display:block;width:100%;height:100%;background:#17283a}
+.screen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(135deg,rgba(8,15,29,.94),rgba(17,38,55,.92));z-index:5;overflow:auto}
+.panel{width:min(720px,100%);max-height:95%;overflow:auto;background:rgba(14,25,42,.96);border:1px solid #48617d;border-radius:20px;padding:24px;text-align:center;box-shadow:0 15px 50px #0008}
+h1{font-size:clamp(34px,8vw,64px);margin:5px 0;color:#ffca55;letter-spacing:3px;text-shadow:0 4px 0 #7b3d19}
+h2{color:#ffca55;margin:8px 0 14px}
+p{line-height:1.5;color:#d4dfec}
+.small{font-size:12px;color:#9fb1c6}
+button{border:0;border-radius:12px;padding:13px 18px;background:#f5ad35;color:#172033;font-weight:900;font-size:15px;cursor:pointer;touch-action:none}
+button:active{transform:scale(.96)}
+.primary{background:linear-gradient(135deg,#ffda72,#ff9f27);min-width:180px}
+.secondary{background:#31465f;color:white}
+.hero-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.hero-card{border:2px solid #344b64;background:#1b2c43;border-radius:15px;padding:13px 8px;cursor:pointer}
+.hero-card.selected{border-color:#ffc34d;background:#39445a;box-shadow:0 0 18px #ffbd4266}
+.hero-icon{font-size:40px;display:block;margin-bottom:5px}
+.hero-card strong{display:block;color:#ffcf68;font-size:18px}
+.hero-card small{display:block;color:#c7d5e4;margin-top:5px}
+#hud{position:absolute;top:8px;left:8px;right:8px;z-index:2;display:none;pointer-events:none}
+.hudtop{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.hudbox{background:#101c2bdc;border:1px solid #61738a;border-radius:10px;padding:7px 10px;font-size:12px;min-width:100px}
+.bar{height:9px;width:120px;max-width:30vw;background:#334155;border-radius:10px;overflow:hidden;margin-top:4px}
+.fill{height:100%;width:100%;background:#49d17d;transition:width .1s}
+#powerFill{background:#4cc9f0}
+#controls{position:absolute;inset:auto 0 12px 0;display:none;z-index:3;justify-content:space-between;align-items:flex-end;padding:0 14px;pointer-events:none}
+.control-group{display:flex;gap:9px;align-items:flex-end;pointer-events:auto}
+.ctrl{width:57px;height:57px;border-radius:50%;padding:0;background:#253b56ef;color:white;border:2px solid #8ba6c3;font-size:19px;box-shadow:0 4px 10px #0008}
+.ctrl.action{background:#a83d35;border-color:#ffb2a5}
+.ctrl.special{background:#6741a5;border-color:#d0aaff}
+.ctrl.defend{background:#287a79;border-color:#9cffff}
+.ctrl.jump{background:#2365a2;border-color:#9bd5ff}
+.ctrl span{display:block;font-size:9px;margin-top:2px}
+#toast{position:absolute;top:23%;left:50%;transform:translateX(-50%);z-index:4;background:#101c2bef;padding:10px 18px;border:1px solid #ffc34d;border-radius:20px;font-weight:bold;display:none;white-space:nowrap;pointer-events:none}
+#pauseBtn{position:absolute;right:10px;top:76px;z-index:3;display:none;padding:8px 12px}
+@media (orientation:portrait){
+ .panel{padding:16px}
+ .hero-grid{gap:8px}
+ .ctrl{width:50px;height:50px;font-size:16px}
+ .ctrl span{font-size:8px}
+ #controls{padding:0 8px;bottom:9px}
+ .control-group{gap:5px}
+ .hudbox{font-size:10px;padding:6px}
+ .bar{width:85px}
+}
 </style>
 </head>
 <body>
-<div id="shell">
-<canvas id="game" width="1280" height="720" aria-label="STICKVERSE game"></canvas>
-<div class="hud hidden" id="hud">
-  <div class="top"><div class="logo-mini">STICKVERSE</div><div class="stats">
-    <div class="stat" id="heroStat">HERO: MATCH</div><div class="stat" id="hpStat">♥ 100</div><div class="stat" id="powerStat">⚡ 100</div><div class="stat" id="sparkStat">✦ 0</div>
-  </div></div>
-  <div id="toast">Explore the village. Collect sparks. Watch for enemies!</div>
-  <button class="secondary" id="pauseBtn">Ⅱ PAUSE</button>
+<div id="game">
+<canvas id="canvas"></canvas>
+
+<div id="hud">
+ <div class="hudtop">
+  <div class="hudbox">
+   <strong id="heroName">MATCH</strong>
+   <div>HEALTH</div><div class="bar"><div id="healthFill" class="fill"></div></div>
+   <div>POWER</div><div class="bar"><div id="powerFill" class="fill"></div></div>
+  </div>
+  <div class="hudbox" style="text-align:center">
+   <strong id="waveText">WAVE 1</strong><br>
+   <span id="scoreText">SCORE: 0</span><br>
+   <span id="villageText">VILLAGE: 100%</span>
+  </div>
+ </div>
 </div>
+
+<button id="pauseBtn" class="secondary">Ⅱ PAUSE</button>
+<div id="toast"></div>
+
+<div id="controls">
+ <div class="control-group">
+  <button class="ctrl" data-hold="left">◀<span>LEFT</span></button>
+  <button class="ctrl" data-hold="right">▶<span>RIGHT</span></button>
+ </div>
+ <div class="control-group">
+  <button class="ctrl jump" data-action="jump">⬆<span>JUMP</span></button>
+  <button class="ctrl defend" data-hold="defend">🛡<span>GUARD</span></button>
+  <button class="ctrl action" data-action="attack">⚔<span>ATTACK</span></button>
+  <button class="ctrl special" data-action="special">✦<span>POWER</span></button>
+ </div>
+</div>
+
 <div class="screen" id="intro">
  <div class="panel">
-  <div class="eyebrow">An original creation by JB PRODUCTION</div>
-  <div class="brand">STICKVERSE</div>
-  <div class="eyebrow">One idea. Two little sticks. One whole universe.</div>
-  <div class="story">
-   <p><b>Every great creation begins with an idea.</b></p>
-   <p>One day, JB Smart was searching for a special project to bring to life. Something different. Something imaginative.</p>
-   <p>Then an unusual idea appeared: a matchstick and a toothpick. Two everyday objects with the potential to become extraordinary characters.</p>
-   <p>With creativity and determination, he imagined them with faces, personalities, powers and a world of their own.</p>
-   <p>And that little idea grew into a universe of adventure...</p>
-  </div>
-  <div class="actions"><button id="revealBtn">BRING THE IDEA TO LIFE</button></div>
-  <div class="hint">Opening story · You can skip to the game after the reveal.</div>
+  <div class="small">AN ORIGINAL PROJECT BY JB PRODUCTION</div>
+  <h1>STICKVERSE</h1>
+  <p>A world of living matchsticks, brave heroes and dangerous enemies.</p>
+  <p>It started with an idea. JB Smart imagined a world where matchsticks and toothpicks could come alive, fight together and protect their home.</p>
+  <h2>THE ADVENTURE BEGINS</h2>
+  <p>Your mission is to defend the Wooden Village. Choose your hero, defeat the enemies and face the boss.</p>
+  <button class="primary" id="goSelect">CHOOSE YOUR HERO</button>
+  <p class="small">Use touch controls on mobile or keyboard controls on computer.</p>
  </div>
 </div>
-<div class="screen hidden" id="reveal">
+
+<div class="screen" id="selection" style="display:none">
  <div class="panel">
-  <div class="eyebrow">From imagination to adventure</div>
-  <div style="font-size:clamp(48px,10vw,100px);margin:5px">🔥 🪵</div>
-  <h2>Two little sticks. A world of possibilities.</h2>
-  <p>A matchstick and a toothpick become the first heroes of a brand-new wooden universe.</p>
-  <div class="brand" style="font-size:clamp(34px,8vw,78px)">STICKVERSE</div>
-  <div class="eyebrow">AN ORIGINAL PROJECT BY JB PRODUCTION</div>
-  <div class="actions"><button id="continueBtn">ENTER STICKVERSE</button></div>
- </div>
-</div>
-<div class="screen hidden" id="menu">
- <div class="panel">
-  <div class="brand">STICKVERSE</div><div class="eyebrow">The adventure begins here</div>
-  <p>Choose your hero and prepare to defend the Wooden Village.</p>
-  <div class="actions"><button id="playBtn">START LEVEL 1</button><button class="secondary" id="selectBtn">CHARACTER SELECT</button><button class="secondary" id="howBtn">HOW TO PLAY</button></div>
-  <div class="hint">Level 1 · The Wooden Village</div>
- </div>
-</div>
-<div class="screen hidden" id="select">
- <div class="panel"><h2>Choose Your Hero</h2><p>Each hero has a different combat style and special power.</p>
+  <div class="small">JB PRODUCTION PRESENTS</div>
+  <h2>CHOOSE YOUR HERO</h2>
+  <p>Every hero has a different fighting ability. Choose wisely!</p>
   <div class="hero-grid" id="heroGrid">
-   <div class="hero-card selected" data-hero="match"><div class="hero-art">🔥</div><b>MATCH</b><small>Fire burst · Strong attack</small></div>
-   <div class="hero-card" data-hero="pick"><div class="hero-art">🪵</div><b>PICK</b><small>Quick dash · Fast attack</small></div>
-   <div class="hero-card" data-hero="roundy"><div class="hero-art">🟤</div><b>ROUNDY</b><small>Heavy shield · Extra health</small></div>
-   <div class="hero-card" data-hero="pinny"><div class="hero-art">📍</div><b>PINNY</b><small>Rapid strike · Long reach</small></div>
+   <div class="hero-card selected" data-hero="0">
+    <span class="hero-icon">🔥</span><strong>MATCH</strong>
+    <small>Fire Blast<br>Ember Burst</small>
+   </div>
+   <div class="hero-card" data-hero="1">
+    <span class="hero-icon">⚡</span><strong>PICK</strong>
+    <small>Speed Dash<br>Quick Dash</small>
+   </div>
+   <div class="hero-card" data-hero="2">
+    <span class="hero-icon">🛡️</span><strong>ROUNDY</strong>
+    <small>Heavy Shield<br>Stone Shockwave</small>
+   </div>
+   <div class="hero-card" data-hero="3">
+    <span class="hero-icon">✨</span><strong>PINNY</strong>
+    <small>Rapid Strike<br>Piercing Strike</small>
+   </div>
   </div>
-  <div class="actions"><button id="confirmHero">CONFIRM HERO</button><button class="secondary" id="backMenu">BACK</button></div>
+  <p id="heroDescription">MATCH: A brave fire fighter who blasts enemies with burning energy.</p>
+  <button class="primary" id="startGame">ENTER THE VILLAGE</button>
+  <p class="small">You can restart and choose another hero at any time.</p>
  </div>
 </div>
-<div class="screen hidden" id="how">
- <div class="panel"><h2>How to Play</h2><p><b>Move:</b> A/D or arrow keys · <b>Jump:</b> Space · <b>Attack:</b> J · <b>Defend:</b> K · <b>Special power:</b> L</p><p>On phones, use the on-screen buttons. Collect golden sparks, defeat enemies and reach the glowing village gate. Watch your health and power meter!</p><div class="actions"><button id="howBack">GOT IT</button></div></div>
+
+<div class="screen" id="pauseScreen" style="display:none">
+ <div class="panel">
+  <h2>GAME PAUSED</h2>
+  <p>Take a breath, hero. The village is waiting.</p>
+  <button class="primary" id="resumeGame">CONTINUE</button>
+  <button class="secondary" id="restartPause">RESTART</button>
+ </div>
 </div>
-<div class="screen hidden" id="pause">
- <div class="panel"><h2>Game Paused</h2><p>Catch your breath, hero.</p><div class="actions"><button id="resumeBtn">RESUME</button><button class="secondary" id="restartBtn">RESTART LEVEL</button><button class="secondary" id="quitBtn">MAIN MENU</button></div></div>
-</div>
-<div class="screen hidden" id="complete">
- <div class="panel"><div class="eyebrow">Mission accomplished</div><h2>WOODEN VILLAGE CLEARED!</h2><p>You defeated the village guardian and protected the first part of Stickverse.</p><div class="brand" style="font-size:clamp(32px,6vw,60px)">LEVEL 1 COMPLETE</div><p id="finalScore"></p><div class="actions"><button id="nextLevelBtn">CONTINUE</button><button class="secondary" id="completeMenu">MAIN MENU</button></div><div class="hint">Levels 2–5 will be added in future development updates.</div></div>
-</div>
-<div class="screen hidden" id="gameover">
- <div class="panel"><h2>THE VILLAGE NEEDS YOU!</h2><p>Your hero has fallen, but the adventure isn't over.</p><div class="actions"><button id="tryAgain">TRY AGAIN</button><button class="secondary" id="overMenu">MAIN MENU</button></div></div>
-</div>
-<div class="controls hidden" id="touch">
- <div class="group"><button class="ctrl" data-hold="left">◀</button><button class="ctrl" data-hold="right">▶</button></div>
- <div class="group"><button class="ctrl" data-act="jump">⬆</button><button class="ctrl" data-act="defend">🛡</button><button class="ctrl attack" data-act="attack">⚔</button><button class="ctrl attack" data-act="special">⚡</button></div>
+
+<div class="screen" id="endScreen" style="display:none">
+ <div class="panel">
+  <h1 id="endTitle">MISSION COMPLETE</h1>
+  <h2 id="endSubtitle">THE VILLAGE IS SAFE!</h2>
+  <p id="endMessage">You have defended the Wooden Village.</p>
+  <p id="finalScore">SCORE: 0</p>
+  <button class="primary" id="playAgain">PLAY AGAIN</button>
+  <button class="secondary" id="chooseAgain">CHANGE HERO</button>
+ </div>
 </div>
 </div>
+
 <script>
-(()=>{
-const canvas=document.getElementById('game'),c=canvas.getContext('2d'),W=1280,H=720,ground=590;
-const screens=['intro','reveal','menu','select','how','pause','complete','gameover'];
-const show=id=>{screens.forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id));};
-const heroes={
- match:{name:'MATCH',color:'#34231d',trim:'#d88a43',speed:4.3,hp:110,damage:27,powerName:'EMBER BURST',shape:'match'},
- pick:{name:'PICK',color:'#e6c696',trim:'#9b6d42',speed:5.5,hp:95,damage:19,powerName:'QUICK DASH',shape:'pick'},
- roundy:{name:'ROUNDY',color:'#b77d49',trim:'#f2c17b',speed:3.7,hp:145,damage:22,powerName:'WOODEN SHIELD',shape:'roundy'},
- pinny:{name:'PINNY',color:'#d6ad72',trim:'#fff0cc',speed:5.9,hp:90,damage:17,powerName:'PINPOINT STRIKE',shape:'pinny'}
-};
-let chosen='match',p=null,enemies=[],sparks=[],particles=[],score=0,camera=0,active=false,paused=false,last=0,keys={},holds={},boss=null,toastTimer=0,levelWidth=4100,checkpoint=0;
+(() => {
+"use strict";
+
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+const W=960,H=540;
+let scale=1,ox=0,oy=0;
+
+function resize(){
+ const dpr=Math.min(window.devicePixelRatio||1,2);
+ canvas.width=Math.floor(innerWidth*dpr);
+ canvas.height=Math.floor(innerHeight*dpr);
+ scale=Math.min(canvas.width/W,canvas.height/H);
+ ox=(canvas.width-W*scale)/2;
+ oy=(canvas.height-H*scale)/2;
+}
+addEventListener("resize",resize);
+resize();
+
+const heroes=[
+ {name:"MATCH",color:"#ff8b35",power:"EMBER BURST",desc:"A brave fire fighter who blasts enemies with burning energy.",damage:25,speed:3.5},
+ {name:"PICK",color:"#55d7e9",power:"QUICK DASH",desc:"A fast hero who rushes through enemies with lightning speed.",damage:22,speed:4.8},
+ {name:"ROUNDY",color:"#9cb1cf",power:"STONE SHOCKWAVE",desc:"A strong defender who releases a powerful ground shockwave.",damage:34,speed:2.8},
+ {name:"PINNY",color:"#c68cff",power:"PIERCING STRIKE",desc:"A quick fighter who sends a sharp energy strike through enemies.",damage:20,speed:3.7}
+];
+
+let selected=0,player=null,enemies=[],particles=[],score=0,village=100;
+let wave=1,kills=0,gameState="menu",lastTime=0,spawnTimer=0;
+let cameraShake=0,toastTimer=0;
+let hold={left:false,right:false,defend:false},keys={};
+
 const $=id=>document.getElementById(id);
-function toast(t){$('toast').textContent=t;toastTimer=190;}
-function heroSelect(id){chosen=id;document.querySelectorAll('.hero-card').forEach(el=>el.classList.toggle('selected',el.dataset.hero===id));}
-document.querySelectorAll('.hero-card').forEach(el=>el.onclick=()=>heroSelect(el.dataset.hero));
-$('revealBtn').onclick=()=>show('reveal');$('continueBtn').onclick=()=>show('menu');
-$('selectBtn').onclick=()=>show('select');$('backMenu').onclick=()=>show('menu');$('confirmHero').onclick=()=>{toast(heroes[chosen].name+' selected!');show('menu');};
-$('howBtn').onclick=()=>show('how');$('howBack').onclick=()=>show('menu');
-$('playBtn').onclick=()=>start();$('pauseBtn').onclick=()=>{if(active){active=false;paused=true;show('pause');$('touch').classList.add('hidden');}};
-$('resumeBtn').onclick=()=>{paused=false;active=true;showHud();last=performance.now();requestAnimationFrame(loop);};
-$('restartBtn').onclick=()=>start();$('quitBtn').onclick=$('completeMenu').onclick=$('overMenu').onclick=()=>{active=false;$('hud').classList.add('hidden');$('touch').classList.add('hidden');show('menu');};
-$('tryAgain').onclick=()=>start();$('nextLevelBtn').onclick=()=>{show('menu');toast('Level 2 is coming in the next development update.');};
-function showHud(){$('hud').classList.remove('hidden');$('touch').classList.remove('hidden');}
-const platforms=[{x:0,y:ground,w:900,h:130},{x:980,y:ground,w:900,h:130},{x:1940,y:ground,w:1000,h:130},{x:3000,y:ground,w:1100,h:130},
-{x:360,y:475,w:190,h:22},{x:690,y:390,w:180,h:22},{x:1150,y:470,w:190,h:22},{x:1510,y:380,w:200,h:22},{x:2080,y:470,w:190,h:22},{x:2440,y:390,w:210,h:22},{x:3100,y:470,w:200,h:22},{x:3500,y:390,w:200,h:22}];
-function reset(){let h=heroes[chosen];p={x:90,y:ground-82,w:42,h:82,vx:0,vy:0,hp:h.hp,maxHp:h.hp,power:100,onGround:true,face:1,attack:0,defend:0,inv:0,special:0};score=0;camera=0;particles=[];sparks=[];enemies=[];boss={x:3650,y:ground-104,w:82,h:104,hp:300,max:300,dir:-1,hit:0,alive:true};for(let x=260;x<3400;x+=175)sparks.push({x,y:ground-35-(x%3)*38,taken:false});for(let x=560;x<3400;x+=290)enemies.push({x,y:ground-55,w:48,h:55,hp:55,max:55,dir:-1,hit:0,elite:x>2300});}
-function start(){reset();show('menu');$('hud').classList.remove('hidden');$('touch').classList.remove('hidden');show('menu');$('hud').classList.add('hidden');$('touch').classList.add('hidden');show('menu'); // short mission card
- $('menu').querySelector('.panel').innerHTML='<div class="eyebrow">Mission 001</div><div class="brand" style="font-size:clamp(30px,6vw,60px)">THE WOODEN VILLAGE</div><p>Protect the village, collect golden sparks and defeat the guardian.</p><div class="actions"><button id="launchLevel">ENTER LEVEL 1</button></div><div class="hint">Tip: block heavy attacks and use your special power when surrounded.</div>';
- $('launchLevel').onclick=launch;
+const show=id=>$(id).style.display="flex";
+const hide=id=>$(id).style.display="none";
+
+function toast(message){
+ $("toast").textContent=message;
+ $("toast").style.display="block";
+ toastTimer=1.6;
 }
-function launch(){show('menu');$('menu').classList.add('hidden');showHud();active=true;paused=false;toast('Mission 001: Collect sparks and defend the village!');last=performance.now();requestAnimationFrame(loop);}
-function updateHud(){$('heroStat').textContent='HERO: '+heroes[chosen].name;$('hpStat').textContent='♥ '+Math.max(0,Math.ceil(p.hp));$('powerStat').textContent='⚡ '+Math.floor(p.power);$('sparkStat').textContent='✦ '+score;}
-function jump(){if(active&&p.onGround){p.vy=-14.2;p.onGround=false;}}
-function attack(){if(!active||p.attack>0)return;p.attack=18;let range=chosen==='pinny'?145:chosen==='match'?112:94;let hit=0;enemies.forEach(e=>{if(Math.abs(e.x-p.x)<range&&Math.sign(e.x-p.x)===p.face&&Math.abs(e.y-p.y)<100){e.hp-=heroes[chosen].damage;e.hit=12;hit++;burst(e.x,e.y+20,'#ffd078',8);}});if(boss.alive&&Math.abs(boss.x-p.x)<range+25&&Math.sign(boss.x-p.x)===p.face){boss.hp-=heroes[chosen].damage;boss.hit=12;hit++;}if(hit)toast('HIT! Keep pressing the attack.');}
-function defend(){if(active&&p.power>=1){p.defend=18;p.power=Math.max(0,p.power-0.18);}}
-function special(){if(!active||p.power<35)return;p.power-=35;p.special=28;let h=heroes[chosen],radius=chosen==='match'?260:chosen==='pinny'?210:190;enemies.forEach(e=>{if(Math.abs(e.x-p.x)<radius){e.hp-=chosen==='roundy'?65:chosen==='match'?75:chosen==='pick'?48:55;burst(e.x,e.y,'#ffce75',15);}});if(boss.alive&&Math.abs(boss.x-p.x)<radius+40){boss.hp-=chosen==='match'?85:chosen==='roundy'?65:chosen==='pick'?55:60;boss.hit=18;}toast(h.powerName+'!');}
-function burst(x,y,col,n=8){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*7,vy:(Math.random()-.8)*7,life:34,col});}
-window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();keys[k]=true;if([' ','arrowup','arrowleft','arrowright'].includes(k))e.preventDefault();if(k===' '||k==='arrowup')jump();if(k==='j')attack();if(k==='k')defend();if(k==='l')special();if(k==='escape'&&active)$('pauseBtn').click();});
-window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-document.querySelectorAll('[data-hold]').forEach(b=>{let k=b.dataset.hold;let on=e=>{e.preventDefault();holds[k]=true;},off=e=>{e.preventDefault();holds[k]=false;};b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,off));});
-document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();({jump,attack,defend,special})[b.dataset.act]();}));
-function drawWorld(){
- let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#20384a');g.addColorStop(.55,'#8d6241');g.addColorStop(1,'#e5b875');c.fillStyle=g;c.fillRect(0,0,W,H);
- // distant village
- for(let i=0;i<13;i++){let x=((i*370-camera*.28)%(W+400)+W+400)%(W+400)-120;c.fillStyle=i%2?'#3b503b':'#46523a';c.beginPath();c.arc(x+70,285,125,0,7);c.fill();c.fillStyle='#593820';c.fillRect(x+48,270,42,310);c.fillStyle='#7c4b2a';c.beginPath();c.moveTo(x+5,300);c.lineTo(x+70,205);c.lineTo(x+135,300);c.fill();c.fillStyle='#ffd27e';c.shadowColor='#ffcb6c';c.shadowBlur=15;c.fillRect(x+61,310,14,22);c.shadowBlur=0;}
- c.fillStyle='#5a3822';c.fillRect(0,ground,W,H-ground);c.fillStyle='#bd8246';c.fillRect(0,ground,W,12);
- for(let x=-((camera*.8)%110);x<W;x+=110){c.fillStyle='#81532f';c.fillRect(x,ground+35,78,5);c.fillStyle='#3e291b';c.fillRect(x+22,ground+78,58,4);}
+
+function chooseHero(index){
+ selected=index;
+ document.querySelectorAll(".hero-card").forEach(card=>{
+  card.classList.toggle("selected",Number(card.dataset.hero)===index);
+ });
+ $("heroDescription").textContent=heroes[index].name+": "+heroes[index].desc;
 }
-function drawPlatforms(){platforms.forEach(q=>{let x=q.x-camera;if(x+q.w<0||x>W)return;c.fillStyle='#996034';c.fillRect(x,q.y,q.w,q.h);c.fillStyle='#e1ae68';c.fillRect(x,q.y,q.w,7);for(let i=0;i<q.w;i+=42){c.fillStyle='#704522';c.fillRect(x+i,q.y+10,2,q.h-10);}});}
-function drawStick(x,y,w,h,color,trim,shape,face,fx){c.save();c.translate(x-camera+w/2,y+h/2);c.scale(face,1);c.fillStyle=color;c.strokeStyle='#24160f';c.lineWidth=3;
- if(shape==='roundy'){c.beginPath();c.ellipse(0,-8,24,28,0,0,7);c.fill();c.stroke();c.fillRect(-15,16,30,31);}
- else if(shape==='pinny'){c.beginPath();c.moveTo(-17,35);c.lineTo(-14,-25);c.lineTo(0,-48);c.lineTo(14,-25);c.lineTo(17,35);c.closePath();c.fill();c.stroke();}
- else{c.beginPath();c.roundRect(-17,-h/2,34,h,shape==='pick'?13:7);c.fill();c.stroke();if(shape==='match'){c.fillStyle='#1a1412';c.fillRect(-17,-h/2,34,14);}}
- c.strokeStyle=trim;c.lineWidth=2;c.beginPath();c.moveTo(-8,-20);c.lineTo(-8,23);c.moveTo(8,-12);c.lineTo(8,24);c.stroke();
- c.fillStyle='#fff1d8';c.beginPath();c.arc(-8,-7,5,0,7);c.arc(8,-7,5,0,7);c.fill();c.fillStyle='#21140e';c.beginPath();c.arc(-7,-7,2.5,0,7);c.arc(9,-7,2.5,0,7);c.fill();c.strokeStyle='#21140e';c.lineWidth=2.5;c.beginPath();c.arc(0,5,8,.15,Math.PI-.15);c.stroke();
- c.strokeStyle=color;c.lineWidth=8;c.lineCap='round';c.beginPath();c.moveTo(-13,12);c.lineTo(-27,29);c.moveTo(13,12);c.lineTo(27,29);c.moveTo(-7,h/2-8);c.lineTo(-11,h/2+6);c.moveTo(7,h/2-8);c.lineTo(11,h/2+6);c.stroke();
- if(fx){c.strokeStyle='#ffd36d';c.lineWidth=7;c.beginPath();c.arc(38,0,42,-1.15,1.15);c.stroke();}if(p.defend>0){c.strokeStyle='#76d7ff';c.lineWidth=5;c.beginPath();c.arc(0,0,48,-1.4,1.4);c.stroke();}
- c.restore();}
-function drawEnemy(e){let x=e.x-camera;c.fillStyle=e.elite?'#4a2634':'#2c211e';c.strokeStyle='#130c0a';c.lineWidth=3;c.beginPath();c.roundRect(x,e.y,e.w,e.h,9);c.fill();c.stroke();c.fillStyle='#ffcc71';c.beginPath();c.arc(x+13,e.y+17,4,0,7);c.arc(x+34,e.y+17,4,0,7);c.fill();c.fillStyle='#1b100d';c.fillRect(x,e.y-10,e.w,5);c.fillStyle='#d75d49';c.fillRect(x,e.y-10,e.w*Math.max(0,e.hp/e.max),5);}
-function drawBoss(){if(!boss.alive)return;let x=boss.x-camera;c.fillStyle='#38212a';c.strokeStyle='#130a0c';c.lineWidth=5;c.beginPath();c.roundRect(x,boss.y,boss.w,boss.h,15);c.fill();c.stroke();c.fillStyle='#ffbd65';c.beginPath();c.arc(x+24,boss.y+30,7,0,7);c.arc(x+58,boss.y+30,7,0,7);c.fill();c.fillStyle='#130a0c';c.fillRect(x,boss.y-18,boss.w,8);c.fillStyle='#e64f49';c.fillRect(x,boss.y-18,boss.w*Math.max(0,boss.hp/boss.max),8);c.fillStyle='#ffe0a6';c.font='bold 16px system-ui';c.fillText('VILLAGE GUARDIAN',x-20,boss.y-28);}
-function update(dt){
- let h=heroes[chosen],left=keys.a||keys.arrowleft||holds.left,right=keys.d||keys.arrowright||holds.right;p.vx=left?-h.speed:right?h.speed:0;if(left)p.face=-1;if(right)p.face=1;p.x=Math.max(0,Math.min(levelWidth-p.w,p.x+p.vx*dt));p.vy+=.62*dt;p.y+=p.vy*dt;p.onGround=false;
- platforms.forEach(q=>{if(p.x+p.w>q.x&&p.x<q.x+q.w&&p.y+p.h>=q.y&&p.y+p.h<=q.y+Math.max(19,p.vy*dt+10)&&p.vy>=0){p.y=q.y-p.h;p.vy=0;p.onGround=true;}});
- if(p.y>H+80){p.hp-=22;p.x=Math.max(40,p.x-180);p.y=ground-p.h;p.vy=0;toast('Careful! You lost health.');}
- if(p.attack>0)p.attack-=dt;if(p.defend>0)p.defend-=dt;if(p.inv>0)p.inv-=dt;if(p.special>0)p.special-=dt;p.power=Math.min(100,p.power+.035*dt);
- enemies.forEach(e=>{let dx=p.x-e.x;if(Math.abs(dx)<300)e.dir=dx<0?-1:1;e.x+=e.dir*(e.elite?1.25:.85)*dt;if(Math.abs(dx)<43&&Math.abs(p.y-e.y)<60&&p.inv<=0){let damage=e.elite?1.1:.65;p.hp-=p.defend>0?damage*.18:damage;p.inv=12;}});
- enemies=enemies.filter(e=>{if(e.hp<=0){score+=20;burst(e.x,e.y,'#ffd078',13);return false;}return true;});
- if(boss.alive){let dx=p.x-boss.x;if(Math.abs(dx)<370)boss.dir=dx<0?-1:1;boss.x+=boss.dir*.65*dt;if(Math.abs(dx)<74&&Math.abs(p.y-boss.y)<100&&p.inv<=0){p.hp-=p.defend>0?.35:1.5;p.inv=14;toast('Guardian attack! Defend or jump!');}if(boss.hp<=0){boss.alive=false;score+=250;burst(boss.x,boss.y,'#ffcf70',40);toast('Guardian defeated! Head for the glowing gate!');}}
- sparks.forEach(s=>{if(!s.taken&&Math.abs(p.x-s.x)<28&&Math.abs(p.y+35-s.y)<60){s.taken=true;score+=10;p.power=Math.min(100,p.power+7);burst(s.x,s.y,'#ffdb77',12);}});
- particles.forEach(a=>{a.x+=a.vx*dt;a.y+=a.vy*dt;a.life-=dt;});particles=particles.filter(a=>a.life>0);
- camera=Math.max(0,Math.min(levelWidth-W,p.x-W*.35));
- if(p.hp<=0){active=false;$('hud').classList.add('hidden');$('touch').classList.add('hidden');show('gameover');}
- if(!boss.alive&&p.x>levelWidth-190){active=false;$('hud').classList.add('hidden');$('touch').classList.add('hidden');$('finalScore').textContent='Golden sparks collected: '+score;show('complete');}
+document.querySelectorAll(".hero-card").forEach(card=>{
+ card.addEventListener("click",()=>chooseHero(Number(card.dataset.hero)));
+});
+
+$("goSelect").onclick=()=>{
+ hide("intro");show("selection");gameState="select";
+};
+$("startGame").onclick=startGame;
+$("resumeGame").onclick=()=>pauseGame(false);
+$("restartPause").onclick=startGame;
+$("playAgain").onclick=startGame;
+$("chooseAgain").onclick=()=>{
+ hide("endScreen");show("selection");gameState="select";
+};
+$("pauseBtn").onclick=()=>pauseGame(true);
+
+function startGame(){
+ const hero=heroes[selected];
+ player={x:150,y:405,vx:0,vy:0,hp:100,power:100,
+  facing:1,onGround:true,invuln:0,attack:0,defend:false,
+  specialEffect:0,run:0};
+ enemies=[];particles=[];
+ score=0;village=100;wave=1;
+ spawnTimer=1;cameraShake=0;
+ gameState="playing";
+ hide("intro");hide("selection");hide("pauseScreen");hide("endScreen");
+ $("hud").style.display="block";
+ $("controls").style.display="flex";
+ $("pauseBtn").style.display="block";
+ $("heroName").textContent=hero.name;
+ toast("DEFEND THE WOODEN VILLAGE!");
  updateHud();
 }
-function draw(){drawWorld();drawPlatforms();sparks.forEach(s=>{if(!s.taken){let x=s.x-camera;c.save();c.translate(x,s.y);c.fillStyle='#ffd36d';c.shadowColor='#ffc34d';c.shadowBlur=18;c.beginPath();c.moveTo(0,-13);c.lineTo(9,0);c.lineTo(0,13);c.lineTo(-9,0);c.closePath();c.fill();c.restore();}});
- enemies.forEach(drawEnemy);drawBoss();particles.forEach(a=>{c.globalAlpha=Math.max(0,a.life/34);c.fillStyle=a.col;c.beginPath();c.arc(a.x-camera,a.y,4,0,7);c.fill();c.globalAlpha=1;});
- if(p)drawStick(p.x,p.y,p.w,p.h,heroes[chosen].color,heroes[chosen].trim,heroes[chosen].shape,p.face,p.attack>0||p.special>0);
- // destination gate
- let gx=levelWidth-100-camera;c.fillStyle='#61371f';c.fillRect(gx,ground-130,70,130);c.strokeStyle='#ffd27d';c.lineWidth=7;c.strokeRect(gx+8,ground-120,54,110);c.fillStyle='#ffe5a5';c.font='bold 13px system-ui';c.fillText('EXIT',gx+18,ground-140);
+
+function pauseGame(pause){
+ if(pause&&gameState==="playing"){
+  gameState="paused";show("pauseScreen");
+ }else if(!pause&&gameState==="paused"){
+  gameState="playing";hide("pauseScreen");
+ }
 }
-function loop(t){if(!active)return;let dt=Math.min(2,(t-last)/16.67||1);last=t;update(dt);draw();if(active)requestAnimationFrame(loop);}
-function updateHud(){if(!p)return;$('heroStat').textContent='HERO: '+heroes[chosen].name;$('hpStat').textContent='♥ '+Math.max(0,Math.ceil(p.hp));$('powerStat').textContent='⚡ '+Math.floor(p.power);$('sparkStat').textContent='✦ '+score;}
-function renderIdle(){c.fillStyle='#21150f';c.fillRect(0,0,W,H);drawWorld();drawPlatforms();drawStick(430,ground-82,42,82,heroes.match.color,heroes.match.trim,'match',1,false);drawStick(520,ground-82,42,82,heroes.pick.color,heroes.pick.trim,'pick',1,false);}
-renderIdle();
+
+function finishGame(won){
+ gameState=won?"won":"lost";
+ $("controls").style.display="none";
+ $("pauseBtn").style.display="none";
+ $("hud").style.display="none";
+ $("endTitle").textContent=won?"MISSION COMPLETE":"MISSION FAILED";
+ $("endSubtitle").textContent=won?"THE VILLAGE IS SAFE!":"THE VILLAGE NEEDS YOU!";
+ $("endMessage").textContent=won?
+  "You defeated the boss and protected the Wooden Village. You are a true STICKVERSE hero!":
+  "Your hero has fallen. Choose your fighter and try again.";
+ $("finalScore").textContent="FINAL SCORE: "+score;
+ show("endScreen");
+}
+
+function updateHud(){
+ if(!player)return;
+ $("healthFill").style.width=Math.max(0,player.hp)+"%";
+ $("powerFill").style.width=Math.max(0,player.power)+"%";
+ $("scoreText").textContent="SCORE: "+score;
+ $("waveText").textContent=wave===4?"BOSS FIGHT":"WAVE "+wave;
+ $("villageText").textContent="VILLAGE: "+Math.round(village)+"%";
+}
+
+function addParticle(x,y,color,count=8){
+ for(let i=0;i<count;i++){
+  const a=Math.random()*Math.PI*2;
+  const speed=1+Math.random()*4;
+  particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed-1,
+   life:.35+Math.random()*.55,color,size:2+Math.random()*4});
+ }
+}
+
+function spawnEnemy(boss=false){
+ const hp=boss?260:35+wave*10;
+ enemies.push({
+  x:boss?790:700+Math.random()*220,y:405,
+  hp,maxHp:hp,speed:boss?.7:.8+Math.random()*.5,
+  damage:boss?18:8+wave*2,
+  size:boss?1.9:1,boss,attack:0,hit:0,
+  color:boss?"#a23c5e":["#79bf61","#d46c53","#8c83c8"][Math.floor(Math.random()*3)]
+ });
+ if(boss)toast("THE VILLAGE BOSS HAS ARRIVED!");
+}
+
+function doAttack(){
+ if(gameState!=="playing"||!player||player.attack>.12)return;
+ player.attack=.32;
+ let hit=false;
+ enemies.forEach(e=>{
+  const distance=Math.abs(e.x-player.x);
+  const inFront=(e.x-player.x)*player.facing>-35;
+  if(distance<105*e.size&&inFront){
+   e.hp-=heroes[selected].damage;
+   e.hit=.22;
+   addParticle(e.x,e.y-40,"#ffd166",9);
+   hit=true;
+   if(e.hp<=0)score+=e.boss?500:100;
+  }
+ });
+ enemies=enemies.filter(e=>e.hp>0);
+ if(hit)toast("HIT!");
+}
+
+function doSpecial(){
+ if(gameState!=="playing"||!player||player.power<35||player.specialEffect>0)return;
+ player.power-=35;
+ player.specialEffect=.65;
+ const hero=heroes[selected];
+ const range=selected===1?300:selected===2?260:360;
+ enemies.forEach(e=>{
+  if(Math.abs(e.x-player.x)<range){
+   e.hp-=hero.damage*(selected===2?1.5:1.2);
+   e.hit=.3;
+   if(selected===1)e.x+=player.facing*80;
+   addParticle(e.x,e.y-35,hero.color,14);
+   if(e.hp<=0)score+=e.boss?500:100;
+  }
+ });
+ enemies=enemies.filter(e=>e.hp>0);
+ cameraShake=selected===2?12:6;
+ toast(hero.power+"!");
+}
+
+function jump(){
+ if(gameState==="playing"&&player&&player.onGround){
+  player.vy=-12;player.onGround=false;
+ }
+}
+
+function inputAction(action){
+ if(action==="jump")jump();
+ if(action==="attack")doAttack();
+ if(action==="special")doSpecial();
+}
+document.querySelectorAll("[data-action]").forEach(btn=>{
+ btn.addEventListener("pointerdown",e=>{
+  e.preventDefault();inputAction(btn.dataset.action);
+ });
+});
+document.querySelectorAll("[data-hold]").forEach(btn=>{
+ const key=btn.dataset.hold;
+ const release=()=>hold[key]=false;
+ btn.addEventListener("pointerdown",e=>{
+  e.preventDefault();hold[key]=true;
+ });
+ btn.addEventListener("pointerup",release);
+ btn.addEventListener("pointercancel",release);
+ btn.addEventListener("lostpointercapture",release);
+});
+addEventListener("pointerup",()=>{
+ hold.left=false;hold.right=false;hold.defend=false;
+});
+addEventListener("pointercancel",()=>{
+ hold.left=false;hold.right=false;hold.defend=false;
+});
+
+addEventListener("keydown",e=>{
+ const k=e.key.toLowerCase();
+ keys[k]=true;
+ if(["arrowleft","arrowright","arrowup"," "].includes(k))e.preventDefault();
+ if(k===" "||k==="arrowup"||k==="w")jump();
+ if(k==="j"||k==="z")doAttack();
+ if(k==="k"||k==="x")doSpecial();
+ if(k==="escape"||k==="p"){
+  if(gameState==="playing")pauseGame(true);
+  else if(gameState==="paused")pauseGame(false);
+ }
+});
+addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+
+function update(dt){
+ if(toastTimer>0){
+  toastTimer-=dt;
+  if(toastTimer<=0)$("toast").style.display="none";
+ }
+ if(gameState!=="playing")return;
+ const p=player,hero=heroes[selected];
+ const left=hold.left||keys.arrowleft||keys.a;
+ const right=hold.right||keys.arrowright||keys.d;
+ p.defend=hold.defend||keys.shift;
+ p.vx=0;
+ if(left){p.vx=-hero.speed;p.facing=-1;}
+ if(right){p.vx=hero.speed;p.facing=1;}
+ if(left||right)p.run+=dt*12;
+ p.x+=p.vx*60*dt;
+ p.x=Math.max(35,Math.min(925,p.x));
+ p.vy+=.65*60*dt;
+ p.y+=p.vy*60*dt;
+ if(p.y>=405){p.y=405;p.vy=0;p.onGround=true;}
+ p.attack=Math.max(0,p.attack-dt);
+ p.specialEffect=Math.max(0,p.specialEffect-dt);
+ p.invuln=Math.max(0,p.invuln-dt);
+ p.power=Math.min(100,p.power+5*dt);
+ if(p.defend)p.power=Math.min(100,p.power+3*dt);
+
+ spawnTimer-=dt;
+ if(wave<4&&spawnTimer<=0&&enemies.length<4+wave){
+  spawnEnemy(false);
+  spawnTimer=2.2-wave*.25;
+ }
+ if(wave===4&&enemies.length===0&&spawnTimer<=0){
+  spawnEnemy(true);
+ }
+
+ enemies.forEach(e=>{
+  const dx=p.x-e.x,dist=Math.abs(dx);
+  if(dist>55*e.size)e.x+=Math.sign(dx)*e.speed*60*dt;
+  else{
+   e.attack-=dt;
+   if(e.attack<=0){
+    e.attack=1.1;
+    if(p.invuln<=0){
+     p.hp-=p.defend?e.damage*.22:e.damage;
+     p.invuln=.45;
+     addParticle(p.x,p.y-35,"#ff7777",7);
+     cameraShake=5;
+    }
+   }
+  }
+  e.hit=Math.max(0,e.hit-dt);
+ });
+ enemies=enemies.filter(e=>e.hp>0);
+
+ if(enemies.length===0){
+  if(wave<4&&spawnTimer<0.3){
+   wave++;spawnTimer=1.5;
+   toast(wave===4?"FINAL BOSS!":"WAVE "+wave+" INCOMING!");
+  }else if(wave===4){
+   finishGame(true);
+  }
+ }
+ if(p.hp<=0)finishGame(false);
+ particles.forEach(pt=>{
+  pt.x+=pt.vx;pt.y+=pt.vy;pt.vy+=.15;pt.life-=dt;
+ });
+ particles=particles.filter(pt=>pt.life>0);
+ cameraShake=Math.max(0,cameraShake-dt*20);
+ updateHud();
+}
+
+function drawBackground(){
+ const sky=ctx.createLinearGradient(0,0,0,H);
+ sky.addColorStop(0,"#75b5d1");
+ sky.addColorStop(.65,"#c1d9c0");
+ sky.addColorStop(1,"#647c48");
+ ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle="#5b8b6d";
+ ctx.beginPath();ctx.moveTo(0,350);
+ for(let x=0;x<=W;x+=80)ctx.lineTo(x,315+Math.sin(x*.012)*35);
+ ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+ for(let i=0;i<11;i++){
+  const x=i*105+25;
+  ctx.fillStyle="#65452d";ctx.fillRect(x,250,13,120);
+  ctx.fillStyle=i%2?"#286348":"#36774a";
+  ctx.beginPath();ctx.arc(x+6,245,40,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(x-15,265,26,0,Math.PI*2);ctx.fill();
+ }
+ for(let i=0;i<5;i++){
+  const x=70+i*190;
+  ctx.fillStyle="#9a6039";ctx.fillRect(x,310,100,82);
+  ctx.fillStyle="#633d2d";
+  ctx.beginPath();ctx.moveTo(x-12,312);ctx.lineTo(x+50,260);ctx.lineTo(x+112,312);ctx.fill();
+  ctx.fillStyle="#e6c17b";ctx.fillRect(x+38,344,25,48);
+  ctx.fillStyle="#8bd4ef";ctx.fillRect(x+10,326,20,18);
+ }
+ ctx.fillStyle="#526b3b";ctx.fillRect(0,405,W,135);
+ ctx.fillStyle="#718b4a";ctx.fillRect(0,405,W,8);
+ for(let i=0;i<65;i++){
+  const x=(i*83)%W;
+  ctx.strokeStyle="#344e31";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x,415);ctx.lineTo(x-5,405);ctx.stroke();
+ }
+ ctx.fillStyle="#d4d2b7";ctx.fillRect(38,180,5,225);
+ ctx.fillStyle="#e7ad43";
+ ctx.beginPath();ctx.moveTo(43,185);ctx.lineTo(105,200);ctx.lineTo(43,220);ctx.fill();
+}
+
+function drawStick(x,y,color,size=1,facing=1,run=0,attack=0,defend=false,flash=false){
+ ctx.save();ctx.translate(x,y);ctx.scale(size*facing,size);
+ const bob=Math.sin(run)*3;
+ ctx.translate(0,bob);
+ ctx.lineCap="round";ctx.lineJoin="round";
+ ctx.strokeStyle=flash?"#fff":color;ctx.lineWidth=7;
+ const step=Math.sin(run)*12;
+ ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(-9+step,-1);ctx.lineTo(-14+step,13);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(9-step,-1);ctx.lineTo(14-step,13);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(0,-55);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(0,-45);
+ if(attack>0){ctx.lineTo(27,-37);ctx.lineTo(48,-43);}
+ else if(defend){ctx.lineTo(19,-61);ctx.lineTo(27,-53);}
+ else{ctx.lineTo(-20,-28+step*.3);}
+ ctx.stroke();
+ ctx.beginPath();ctx.moveTo(0,-45);ctx.lineTo(-18,-27-step*.3);ctx.stroke();
+ ctx.fillStyle="#f4d4a2";ctx.beginPath();ctx.arc(0,-69,13,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle="#382c25";ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle="#1b1b1b";ctx.beginPath();ctx.arc(4,-71,2,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
+
+function drawPlayer(){
+ const p=player;if(!p)return;
+ const hero=heroes[selected];
+ if(p.invuln>0&&Math.floor(performance.now()/75)%2===0)return;
+ drawStick(p.x,p.y,hero.color,1,p.facing,p.run,p.attack,p.defend);
+ if(p.specialEffect>0){
+  ctx.strokeStyle=hero.color;ctx.lineWidth=5;ctx.globalAlpha=.7;
+  ctx.beginPath();ctx.arc(p.x,p.y-35,65+(1-p.specialEffect)*100,0,Math.PI*2);ctx.stroke();
+  ctx.globalAlpha=1;
+ }
+ if(p.attack>0){
+  ctx.strokeStyle="#fff1a3";ctx.lineWidth=8;
+  ctx.beginPath();ctx.arc(p.x+p.facing*40,p.y-44,25,-1,1);ctx.stroke();
+ }
+}
+
+function drawEnemies(){
+ enemies.forEach(e=>{
+  const s=e.size;
+  ctx.fillStyle="#17202c";ctx.fillRect(e.x-20*s,e.y-91*s,40*s,5);
+  ctx.fillStyle="#ef6262";
+  ctx.fillRect(e.x-20*s,e.y-91*s,40*s*Math.max(0,e.hp/e.maxHp),5);
+  drawStick(e.x,e.y,e.hit>0?"#fff":e.color,s,-1,performance.now()*.008,0,false);
+  if(e.boss){
+   ctx.fillStyle="#fff";ctx.font="bold 13px Arial";ctx.textAlign="center";
+   ctx.fillText("VILLAGE BOSS",e.x,e.y-145);
+  }
+ });
+}
+
+function drawParticles(){
+ particles.forEach(p=>{
+  ctx.globalAlpha=Math.max(0,p.life);
+  ctx.fillStyle=p.color;
+  ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
+ });
+ ctx.globalAlpha=1;
+}
+
+function draw(){
+ ctx.setTransform(1,0,0,1,0,0);
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.setTransform(scale,0,0,scale,ox,oy);
+ ctx.save();
+ if(cameraShake>0)ctx.translate((Math.random()-.5)*cameraShake,(Math.random()-.5)*cameraShake);
+ drawBackground();
+ if(player)drawPlayer();
+ drawEnemies();
+ drawParticles();
+ ctx.restore();
+ if(gameState==="menu"||gameState==="select"){
+  ctx.fillStyle="#ffffff22";ctx.font="bold 22px Arial";ctx.textAlign="center";
+  ctx.fillText("AN ORIGINAL PROJECT BY JB PRODUCTION",W/2,500);
+ }
+}
+
+function loop(time){
+ const dt=Math.min((time-lastTime)/1000||0,.033);
+ lastTime=time;
+ update(dt);
+ draw();
+ requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
 })();
 </script>
 </body>

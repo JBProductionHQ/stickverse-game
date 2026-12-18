@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101827">
+<title>STICKVERSE 3D | JB PRODUCTION</title>
+<style>
+:root{--gold:#ffd27a;--glass:#101827d9;--line:#ffffff35}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101827;color:#fff;font-family:system-ui,Arial,sans-serif}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ui{position:fixed;inset:0;pointer-events:none}
+.panel{pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,94vw);max-height:92vh;overflow:auto;text-align:center;padding:clamp(18px,4vw,34px);border:1px solid #ffffff40;border-radius:24px;background:linear-gradient(145deg,#17263bea,#111827f2);box-shadow:0 22px 90px #0009}
+h1{font-size:clamp(36px,8vw,76px);line-height:1;margin:8px 0;color:#ffe0a0;letter-spacing:.07em;text-shadow:0 4px 0 #74451d}
+h2{color:#ffe0a0;margin:4px 0 12px;font-size:clamp(22px,4vw,34px)}
+p{color:#e4eaf4;line-height:1.5}
+button{pointer-events:auto;border:1px solid #ffe6b4;border-radius:12px;padding:12px 18px;background:linear-gradient(#ffdc9b,#d99446);color:#26170b;font-weight:900;letter-spacing:.04em;cursor:pointer;margin:5px}
+button.secondary{background:#26364d;color:#fff;border-color:#7185a3}
+button:disabled{opacity:.38;cursor:not-allowed}
+.hidden{display:none!important}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.heroGrid,.levelGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:16px 0}
+.levelGrid{grid-template-columns:repeat(5,1fr)}
+.choice{border:1px solid #ffffff35;border-radius:13px;padding:12px 5px;background:#ffffff0c;cursor:pointer}
+.choice.selected{outline:3px solid #ffd27a;background:#ffd27a22}
+.choice b{display:block}.choice small{display:block;color:#c6d2e2;margin-top:4px}
+#hud{position:absolute;left:12px;right:12px;top:10px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.pill{background:#101827d9;border:1px solid #ffffff38;border-radius:99px;padding:8px 12px;font-weight:800;font-size:13px}
+#message{position:absolute;top:78px;left:50%;transform:translateX(-50%);background:#101827d9;border:1px solid #ffffff35;border-radius:12px;padding:8px 14px;text-align:center;max-width:90%;font-size:13px}
+#bossWrap{position:absolute;top:116px;left:50%;transform:translateX(-50%);width:min(360px,70vw);text-align:center}
+#bossBar,#healthBar{height:9px;background:#ffffff2b;border-radius:20px;overflow:hidden}
+#bossFill{height:100%;width:100%;background:linear-gradient(90deg,#e34e53,#ffb05d)}
+#healthFill{height:100%;width:100%;background:linear-gradient(90deg,#3acb86,#c5f66d)}
+#bottomHud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:space-between;align-items:end}
+#healthBox{width:180px;background:#101827d9;padding:9px;border-radius:12px;border:1px solid #ffffff35}
+#touch{display:flex;gap:7px;align-items:end;pointer-events:auto}
+.touchGroup{display:flex;gap:6px}
+.touch button{margin:0;width:52px;height:52px;border-radius:50%;padding:0;background:#17263de8;color:white;border:1px solid #ffffff75;font-size:18px;touch-action:none}
+.touch button.action{background:#873c36e8}
+#pause{position:absolute;right:12px;top:65px}
+@media(max-width:600px){.heroGrid{grid-template-columns:repeat(2,1fr)}.levelGrid{grid-template-columns:repeat(5,1fr)}.choice{padding:8px 3px}.choice small{font-size:10px}#healthBox{width:130px;font-size:11px}.touch button{width:43px;height:43px}#message{top:100px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="ui">
+  <section class="panel" id="intro">
+    <div>JB PRODUCTION PRESENTS</div><h1>STICKVERSE</h1>
+    <h2>THE 3D ADVENTURE</h2>
+    <p>Ten worlds. Four heroes. One wooden universe to protect.</p>
+    <p>This version uses fully 3D scenes and characters, with animated movement and generated game sound effects.</p>
+    <button id="enter">ENTER THE UNIVERSE</button>
+  </section>
+  <section class="panel hidden" id="menu">
+    <h1>STICKVERSE</h1><h2 id="menuSubtitle">Choose your adventure</h2>
+    <div class="row"><button id="levelsBtn">LEVEL SELECT</button><button id="heroesBtn" class="secondary">CHOOSE HERO</button></div>
+    <div class="row"><button id="startBtn">PLAY / CONTINUE</button><button id="upgradeBtn" class="secondary">HERO UPGRADES</button><button id="soundBtn" class="secondary">SOUND: ON</button></div>
+    <p>Keyboard: WASD move in 3D · Space/↑ jump · J attack · K defend · L special · Esc pause</p>
+  </section>
+  <section class="panel hidden" id="upgradePanel">
+    <h2>HERO FORGE</h2><p>Spend collected coins to prepare for stronger guardians.</p>
+    <p id="upgradeCoins">YOUR COINS: 0</p>
+    <div class="heroGrid" style="grid-template-columns:repeat(2,1fr)">
+      <div class="choice"><b>⚔ SWORD DAMAGE</b><small id="damageLevel">Level 0</small><button id="buyDamage">UPGRADE</button></div>
+      <div class="choice"><b>❤ MAX HEALTH</b><small id="healthLevel">Level 0</small><button id="buyHealth">UPGRADE</button></div>
+      <div class="choice"><b>⚡ ENERGY CAPACITY</b><small id="energyLevel">Level 0</small><button id="buyEnergy">UPGRADE</button></div>
+      <div class="choice"><b>🛡 DEFENCE</b><small id="defenceLevel">Level 0</small><button id="buyDefence">UPGRADE</button></div>
+    </div>
+    <div class="row"><button id="upgradeBack" class="secondary">BACK TO MENU</button></div>
+  </section>
+  <section class="panel hidden" id="levels">
+    <h2>CHOOSE YOUR WORLD</h2><p>Complete a world to unlock the next one.</p>
+    <div class="levelGrid" id="levelGrid"></div>
+    <div class="row"><button id="levelsBack" class="secondary">BACK</button></div>
+  </section>
+  <section class="panel hidden" id="heroes">
+    <h2>CHOOSE YOUR HERO</h2><p>Every hero has a different strength and special ability.</p>
+    <div class="heroGrid" id="heroGrid"></div>
+    <div class="row"><button id="heroConfirm">CONFIRM HERO</button><button id="heroBack" class="secondary">BACK</button></div>
+  </section>
+  <section class="panel hidden" id="pausePanel">
+    <h2>GAME PAUSED</h2><p>Take a breath, hero.</p>
+    <button id="resume">RESUME</button><button id="restart" class="secondary">RESTART LEVEL</button><button id="quit" class="secondary">MAIN MENU</button>
+  </section>
+  <section class="panel hidden" id="result">
+    <h2 id="resultTitle">WORLD CLEARED!</h2><p id="resultText"></p>
+    <button id="next">NEXT LEVEL</button><button id="resultMenu" class="secondary">MAIN MENU</button>
+  </section>
+</div>
+<div id="hud" class="hidden">
+  <div class="pill" id="levelLabel">LEVEL 1 · WOODEN VILLAGE</div>
+  <div class="pill" id="scoreLabel">SCORE 0 · COINS 0</div>
+</div>
+<div id="message" class="hidden"></div>
+<div id="bossWrap" class="hidden"><div id="bossName">BOSS</div><div id="bossBar"><div id="bossFill"></div></div></div>
+<div id="bottomHud" class="hidden">
+  <div id="healthBox"><div id="heroLabel">MATCH</div><div id="healthBar"><div id="healthFill"></div></div><small id="healthText">HEALTH 100</small></div>
+  <div id="touch" class="touch">
+    <div class="touchGroup"><button data-hold="left">◀</button><button data-hold="right">▶</button></div>
+    <div class="touchGroup"><button data-act="jump">⬆</button><button data-act="defend">🛡</button><button class="action" data-act="attack">⚔</button><button class="action" data-act="special">⚡</button></div>
+  </div>
+</div>
+<button id="pause" class="hidden">Ⅱ</button>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const $=id=>document.getElementById(id);
+const canvas=$('game');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.12;
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color('#91c9ed');
+scene.fog=new THREE.Fog('#91c9ed',24,75);
+const camera=new THREE.PerspectiveCamera(54,innerWidth/innerHeight,.1,180);
+camera.position.set(0,6,13);
+const hemi=new THREE.HemisphereLight(0xddeeff,0x66513d,2.0);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffe2b3,3.1);sun.position.set(-8,15,9);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-24;sun.shadow.camera.right=24;sun.shadow.camera.top=22;sun.shadow.camera.bottom=-22;scene.add(sun);
+
+const worlds=[
+ {name:'Wooden Village',sky:'#91c9ed',ground:'#9a7047',accent:'#dca65f',enemy:'#70422c',boss:'#513126',kind:'village'},
+ {name:'Dark Forest',sky:'#263b42',ground:'#344b36',accent:'#7caa65',enemy:'#533f66',boss:'#291d3f',kind:'forest'},
+ {name:'Fire Kingdom',sky:'#612d2b',ground:'#49302c',accent:'#f0783c',enemy:'#79352b',boss:'#421b25',kind:'fire'},
+ {name:'Frozen Village',sky:'#9ac8df',ground:'#b6d6e4',accent:'#64c7ed',enemy:'#456b89',boss:'#244b72',kind:'ice'},
+ {name:'Desert Kingdom',sky:'#e9b66c',ground:'#c18b4e',accent:'#f1d27b',enemy:'#85502c',boss:'#60321e',kind:'desert'},
+ {name:'Shadow Village',sky:'#302b50',ground:'#40354f',accent:'#9875d1',enemy:'#39284f',boss:'#21182f',kind:'shadow'},
+ {name:'Mountain Fortress',sky:'#a6b4c8',ground:'#777d86',accent:'#c3d0d8',enemy:'#4c5668',boss:'#283342',kind:'mountain'},
+ {name:'Sky Kingdom',sky:'#7ac7ef',ground:'#75a9a1',accent:'#ffe49a',enemy:'#5c659c',boss:'#343e77',kind:'sky'},
+ {name:'Lost Kingdom',sky:'#586c75',ground:'#786d54',accent:'#d8bd76',enemy:'#6a3d39',boss:'#3b202d',kind:'lost'},
+ {name:'Final Kingdom',sky:'#211d37',ground:'#4a354a',accent:'#f5c56b',enemy:'#71334b',boss:'#190e23',kind:'final'}
+];
+const heroData={
+ match:{label:'MATCH',body:'#b56a36',trim:'#ffcf75',hp:120,speed:6.1,damage:24,power:'EMBER BURST'},
+ pick:{label:'PICK',body:'#d6b17a',trim:'#7d5232',hp:105,speed:7.2,damage:19,power:'QUICK DASH'},
+ roundy:{label:'ROUNDY',body:'#9a623c',trim:'#f0c17b',hp:155,speed:5.2,damage:22,power:'WOODEN SHIELD'},
+ pinny:{label:'PINNY',body:'#d2a96d',trim:'#fff0c4',hp:100,speed:7.4,damage:18,power:'PINPOINT STRIKE'}
+};
+let chosen='match',level=0,unlocked=Number(localStorage.getItem('sv3d_unlocked')||1),coins=Number(localStorage.getItem('sv3d_coins')||0),score=0;
+const upgrades=JSON.parse(localStorage.getItem('sv3d_upgrades')||'{"damage":0,"health":0,"energy":0,"defence":0}');
+function upgradeCost(kind){return 45+(upgrades[kind]||0)*55;}
+function saveUpgrades(){localStorage.setItem('sv3d_upgrades',JSON.stringify(upgrades));localStorage.setItem('sv3d_coins',String(coins));}
+function heroDamage(){return heroData[chosen].damage+upgrades.damage*9;}
+function heroMaxHealth(){return heroData[chosen].hp+upgrades.health*22;}
+function refreshUpgradeUI(){ $('upgradeCoins').textContent=`YOUR COINS: ${coins}`; for(const k of ['damage','health','energy','defence']){$(k+'Level').textContent=`Level ${upgrades[k]} · Next: ${upgradeCost(k)} coins`;const b=$('buy'+k[0].toUpperCase()+k.slice(1));b.textContent=coins>=upgradeCost(k)?`BUY · ${upgradeCost(k)} COINS`:`NEED ${upgradeCost(k)} COINS`;b.disabled=coins<upgradeCost(k)||upgrades[k]>=8;} }
+function buyUpgrade(kind){const cost=upgradeCost(kind);if(coins<cost){say('Collect more coins to buy this upgrade.');return;}if(upgrades[kind]>=8)return;coins-=cost;upgrades[kind]++;saveUpgrades();refreshUpgradeUI();$('scoreLabel').textContent=`SCORE ${score} · COINS ${coins}`;say(`${kind.toUpperCase()} upgraded!`);}
+let running=false,paused=false,gameTime=0,last=0,player=null,enemies=[],boss=null,collectibles=[],decor=[],keys={},holds={},soundOn=true,audio=null;
+const TAU=Math.PI*2;
+function angleDelta(a,b){return ((b-a+Math.PI*3)%TAU)-Math.PI;}
+function turnModel(model,target,dt,lean=0){
+ const current=model.rotation.y;
+ model.rotation.y=current+angleDelta(current,target)*Math.min(1,dt*10);
+ model.rotation.z+=(lean-model.rotation.z)*Math.min(1,dt*8);
+}
+const uiScreens=['intro','menu','levels','heroes','upgradePanel','pausePanel','result'];
+function show(id){uiScreens.forEach(x=>$(x).classList.toggle('hidden',x!==id));}
+function showGameUI(on){['hud','bottomHud','pause'].forEach(id=>$(id).classList.toggle('hidden',!on));}
+function say(t){$('message').textContent=t;$('message').classList.remove('hidden');clearTimeout(say.timer);say.timer=setTimeout(()=>$('message').classList.add('hidden'),2200);}
+function initAudio(){
+ if(!soundOn)return;
+ if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audio=new AC();}
+ if(audio&&audio.state==='suspended')audio.resume();
+}
+function tone(freq=220,duration=.12,type='sine',volume=.035,slide=0){
+ if(!soundOn)return;initAudio();if(!audio)return;
+ const o=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime;
+ o.type=type;o.frequency.setValueAtTime(freq,now);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),now+duration);
+ g.gain.setValueAtTime(volume,now);g.gain.exponentialRampToValueAtTime(.001,now+duration);
+ o.connect(g);g.connect(audio.destination);o.start(now);o.stop(now+duration);
+}
+function sfx(name){
+ if(name==='jump'){tone(260,.12,'triangle',.04,260)}
+ if(name==='land'){tone(95,.08,'square',.025,-35)}
+ if(name==='attack'){tone(190,.09,'sawtooth',.035,170)}
+ if(name==='hit'){tone(110,.13,'square',.045,-55)}
+ if(name==='coin'){tone(740,.08,'sine',.035,260);setTimeout(()=>tone(990,.1,'sine',.025,180),65)}
+ if(name==='special'){tone(150,.34,'sawtooth',.045,650);setTimeout(()=>tone(520,.2,'triangle',.03,-220),90)}
+ if(name==='boss'){tone(75,.45,'sawtooth',.055,-35)}
+ if(name==='win'){tone(440,.15,'triangle',.04,220);setTimeout(()=>tone(660,.18,'triangle',.04,260),150);setTimeout(()=>tone(880,.28,'triangle',.04,300),320)}
+ if(name==='hurt'){tone(130,.16,'square',.04,-70)}
+}
+function mat(color,rough=.78,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});}
+function box(parent,x,y,z,sx,sy,sz,material,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m;}
+function sphere(parent,x,y,z,r,material){const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;}
+function capsule(parent,x,y,z,r,len,material){const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,4,8),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;}
+function makeHero(type,isEnemy=false,bossMode=false){
+ const d=heroData[type]||heroData.match,group=new THREE.Group();
+ const body=mat(isEnemy?(bossMode?worlds[level].boss:worlds[level].enemy):d.body);
+ const trim=mat(isEnemy?'#b7a0a0':d.trim,.48,.08),dark=mat('#30231d'),white=mat('#fff4dc'),black=mat('#211820');
+ const scale=bossMode?1.75:isEnemy?0.82:1;
+ const model=new THREE.Group();model.scale.setScalar(scale);group.add(model);
+ // lively wooden-toy anatomy
+ capsule(model,0,1.18,0,.25,.65,body);
+ sphere(model,0,1.93,0,.43,body);
+ // face front toward camera (positive z)
+ sphere(model,-.15,2.02,.36,.095,white);sphere(model,.15,2.02,.36,.095,white);
+ sphere(model,-.13,2.02,.445,.043,black);sphere(model,.17,2.02,.445,.043,black);
+ const browL=box(model,-.15,2.19,.39,.18,.045,.05,dark),browR=box(model,.15,2.19,.39,.18,.045,.05,dark);
+ const mouth=box(model,0,1.82,.405,.19,.045,.035,dark);
+ // headband / flame crest
+ if(type==='match'&&!isEnemy){sphere(model,0,2.38,0,.27,mat('#e85c32'));sphere(model,0,2.55,0,.16,mat('#ffca5b'));}
+ else box(model,0,2.31,0,.68,.12,.62,trim);
+ // arms with pivot groups
+ const arms=[];
+ for(const side of [-1,1]){const pivot=new THREE.Group();pivot.position.set(side*.31,1.48,0);model.add(pivot);capsule(pivot,0,-.28,0,.105,.36,body);sphere(pivot,0,-.53,.03,.13,trim);arms.push(pivot);}
+ const legs=[];
+ for(const side of [-1,1]){const pivot=new THREE.Group();pivot.position.set(side*.14,.72,0);model.add(pivot);capsule(pivot,0,-.25,0,.12,.34,body);box(pivot,0,-.48,.09,.28,.13,.42,dark);legs.push(pivot);}
+ // shoulder pads and belt
+ sphere(model,-.34,1.48,0,.16,trim);sphere(model,.34,1.48,0,.16,trim);
+ box(model,0,1.05,.02,.55,.13,.38,trim);
+ // Twin swords: one blade mounted in each hand. Enemies retain a rough weapon.
+ const swords=[];
+ function makeSword(side){const sword=new THREE.Group();sword.position.set(side*.02,-.51,.08);arms[side===-1?0:1].add(sword);
+  const steel=mat(isEnemy?'#9a7770':'#dff7ff',.2,.82),glow=mat(isEnemy?'#5b3030':'#54dfff',.22,.55),grip=mat('#49301e',.82,.05);
+  const blade=new THREE.Mesh(new THREE.BoxGeometry(.105,.78,.075),steel);blade.position.y=.48;blade.castShadow=true;sword.add(blade);
+  const tip=new THREE.Mesh(new THREE.ConeGeometry(.075,.2,4),steel);tip.position.y=.96;tip.castShadow=true;sword.add(tip);
+  const guard=new THREE.Mesh(new THREE.BoxGeometry(.34,.075,.13),glow);guard.position.y=.08;guard.castShadow=true;sword.add(guard);
+  const handle=new THREE.Mesh(new THREE.CylinderGeometry(.045,.05,.3,8),grip);handle.position.y=-.1;sword.add(handle);
+  const pommel=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),glow);pommel.position.y=-.27;sword.add(pommel);
+  sword.rotation.set(Math.PI/2,0,side===-1?.12:-.12);return sword;}
+ if(!isEnemy){swords.push(makeSword(-1),makeSword(1));}
+ else {const enemyWeapon=box(model,.55,1.13,.18,.12,.72,.12,mat('#4a2e2a',.4,.3));enemyWeapon.rotation.z=-.28;}
+ group.userData={model,arms,legs,swords,phase:Math.random()*6,scale,body,trim};
+ return group;
+}
+function buildWorld(){
+ while(scene.children.length>0)scene.remove(scene.children[0]);
+ scene.add(hemi,sun);
+ const w=worlds[level];scene.background=new THREE.Color(w.sky);scene.fog=new THREE.Fog(w.sky,25,82);
+ const floor=box(scene,0,-.45,0,100,1,18,mat(w.ground));floor.receiveShadow=true;
+ // path panels
+ for(let x=-48;x<52;x+=4)box(scene,x,.075,0,3.8,.12,12,mat(level%3===0?'#b88b59':w.accent),false);
+ // backdrop hills and themed structures
+ for(let i=0;i<13;i++){
+  const x=-48+i*8.2,h=2.8+(i%4)*.8;
+  const hill=sphere(scene,x,h*.18,-13,3.8+(i%3),mat(i%2?w.accent:w.ground));hill.scale.y=.62;
+  if(i%2===0){
+   const house=new THREE.Group();house.position.set(x,-.1,-7-(i%3));
+   box(house,0,1.15,0,2.8,2.3,2.5,mat(level===2?'#6e3024':'#765033'));
+   const roof=new THREE.Mesh(new THREE.ConeGeometry(2.2,1.5,4),mat(level===2?'#c64e2c':'#493329'));roof.position.y=3;roof.rotation.y=Math.PI/4;roof.castShadow=true;house.add(roof);scene.add(house);
+  }else{
+   const trunk=box(scene,x,1.4,-8,.55,2.8,.55,mat('#573d2b'));const crown=sphere(scene,x,3.5,-8,1.7,mat(w.accent));crown.scale.y=1.15;
+  }
+ }
+ // columns, torches and distant arches
+ for(let x=-42;x<48;x+=14){box(scene,x,1.8,-3,.5,3.6,.5,mat(w.accent));sphere(scene,x,3.8,-3,.45,mat(level===2?'#ff8c42':'#ffdf9a'));}
+ // platforms for raised combat ground
+ for(let i=0;i<5;i++){const x=-18+i*9;box(scene,x,.45,2.2,3.4,.8,2.2,mat(w.accent));}
+}
+function clearDynamic(){[player,...enemies,boss,...collectibles].forEach(o=>{if(o&&o.parent)scene.remove(o);});enemies=[];collectibles=[];boss=null;}
+function spawnEnemy(x,elite=false){const g=makeHero('pick',true,false);g.position.set(x,0,0);g.userData.hp=elite?85:55;g.userData.maxHp=g.userData.hp;g.userData.speed=elite?2.4:1.65;g.userData.cool=1+Math.random();g.userData.elite=elite;scene.add(g);enemies.push(g);return g;}
+function spawnBoss(){boss=makeHero('roundy',true,true);boss.position.set(20,0,0);boss.userData.hp=440+level*85;boss.userData.maxHp=boss.userData.hp;boss.userData.cool=1.5;boss.userData.speed=1.15+level*.07;scene.add(boss);$('bossName').textContent=worlds[level].name.toUpperCase()+' GUARDIAN';$('bossWrap').classList.remove('hidden');sfx('boss');}
+function makeCoin(x){const m=new THREE.Mesh(new THREE.TorusGeometry(.28,.09,8,18),mat('#ffcf45',.28,.55));m.position.set(x,1.25,0);m.rotation.x=Math.PI/2;m.castShadow=true;scene.add(m);collectibles.push(m);}
+function startLevel(){
+ initAudio();clearDynamic();buildWorld();score=0;gameTime=0;
+ const d=heroData[chosen];player=makeHero(chosen);player.position.set(-21,0,0);player.userData.maxHp=heroMaxHealth();player.userData.hp=player.userData.maxHp;player.userData.speed=d.speed;player.userData.power=100+upgrades.energy*18;player.userData.maxPower=100+upgrades.energy*18;player.userData.vy=0;player.userData.grounded=true;player.userData.face=1;player.userData.targetYaw=0;player.userData.cool=0;player.userData.attackTimer=0;player.userData.defend=0;player.userData.inv=0;player.userData.special=0;player.userData.defenceBonus=upgrades.defence;scene.add(player);
+ for(let i=0;i<5+Math.floor(level*.65);i++){spawnEnemy(-8+i*5.4,i%4===3);}
+ for(let i=0;i<12;i++)makeCoin(-17+i*3.15);
+ $('levelLabel').textContent=`LEVEL ${level+1} · ${worlds[level].name.toUpperCase()}`;$('scoreLabel').textContent=`SCORE ${score} · COINS ${coins}`;
+ $('bossWrap').classList.add('hidden');showGameUI(true);show('menu');$('menu').classList.add('hidden');running=true;paused=false;last=performance.now();say(`World ${level+1}: ${worlds[level].name}. Defeat the guardian!`);requestAnimationFrame(loop);
+}
+function movePlayer(dt){
+ const p=player.userData;
+ const left=keys.a||keys.arrowleft||holds.left,right=keys.d||keys.arrowright||holds.right;
+ const forward=keys.w||keys.arrowup===false&&false,back=keys.s;
+ let dx=(right?1:0)-(left?1:0),dz=(back?1:0)-(forward?1:0);
+ // Keep arrow-up available as jump; W/S provide forward/back depth movement.
+ const mag=Math.hypot(dx,dz);if(mag>1){dx/=mag;dz/=mag;}
+ player.position.x+=dx*p.speed*dt;
+ player.position.z+=dz*p.speed*.72*dt;
+ if(Math.abs(dx)+Math.abs(dz)>.05)p.targetYaw=Math.atan2(dx,dz);
+ p.vy-=22*dt;player.position.y+=p.vy*dt;
+ if(player.position.y<=0){if(!p.grounded&&p.vy< -5)sfx('land');player.position.y=0;p.vy=0;p.grounded=true;}
+ if(p.attackTimer>0)p.attackTimer-=dt;if(p.inv>0)p.inv-=dt;if(p.defend>0)p.defend-=dt;if(p.special>0)p.special-=dt;p.power=Math.min(p.maxPower,p.power+7*dt);
+ const ud=player.userData,model=ud.model,moving=mag>.05&&p.grounded;
+ turnModel(model,p.targetYaw??0,dt,moving?Math.sin(gameTime*12)*.07:0);
+ ud.legs[0].rotation.x=moving?Math.sin(gameTime*12)*.75:0;ud.legs[1].rotation.x=moving?-Math.sin(gameTime*12)*.75:0;
+ ud.arms[0].rotation.x=moving?-Math.sin(gameTime*12)*.45:0;ud.arms[1].rotation.x=moving?Math.sin(gameTime*12)*.45:0;
+ model.position.y=p.grounded?Math.abs(Math.sin(gameTime*7))*.035:0;
+ if(p.attackTimer>0){const swing=Math.sin((.42-p.attackTimer)/.42*Math.PI);ud.arms[0].rotation.x=-1.9*swing;ud.arms[1].rotation.x=-1.9*swing;ud.arms[0].rotation.z=.9*swing;ud.arms[1].rotation.z=-.9*swing;}
+ if(p.defend>0){ud.arms[0].rotation.x=-1.45;ud.arms[1].rotation.x=-1.45;ud.arms[0].rotation.z=.45;ud.arms[1].rotation.z=-.45;}
+ if(p.inv>0)player.visible=Math.floor(gameTime*18)%2===0;else player.visible=true;
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-25,25);
+ player.position.z=THREE.MathUtils.clamp(player.position.z,-6,6);
+}
+function actionJump(){if(!running||paused||!player)return;const p=player.userData;if(p.grounded){p.vy=9.6;p.grounded=false;sfx('jump');}}
+function actionAttack(){if(!running||paused||!player)return;const p=player.userData;if(p.attackTimer>0)return;p.attackTimer=.42;sfx('attack');let hit=0;
+ for(const e of [...enemies,...(boss?[boss]:[])]){if(Math.hypot(e.position.x-player.position.x,e.position.z-player.position.z)<(e===boss?4.1:3.0)){e.userData.hp-=heroDamage();e.userData.hitFlash=.18;hit++;}}
+ if(hit)sfx('hit');
+}
+function actionDefend(){if(!running||paused||!player)return;player.userData.defend=.48;player.userData.power=Math.max(0,player.userData.power-3);}
+function actionSpecial(){if(!running||paused||!player)return;const p=player.userData;if(p.power<35){say('Not enough energy yet!');return;}p.power-=35;p.special=.9;sfx('special');
+ const radius=chosen==='match'?13:chosen==='roundy'?11:12;
+ const damage=(chosen==='match'?105:chosen==='roundy'?92:82)+upgrades.damage*12+upgrades.energy*5;
+ for(const e of [...enemies,...(boss?[boss]:[])]){const dist=Math.hypot(e.position.x-player.position.x,e.position.z-player.position.z);if(dist<radius){e.userData.hp-=damage*(e===boss?1.2:1);e.userData.hitFlash=.35;}}
+ // Cinematic double-sword energy burst: expanding shockwave, bright core and rotating energy rings.
+ const color=chosen==='match'?'#ff9b35':chosen==='pick'?'#56eaff':chosen==='roundy'?'#d28aff':'#8dffb5';
+ const fx=new THREE.Group();fx.position.set(player.position.x,.35,player.position.z);scene.add(fx);
+ const glow=mat(color,.18,.35);glow.emissive=new THREE.Color(color);glow.emissiveIntensity=2.8;
+ const core=new THREE.Mesh(new THREE.SphereGeometry(.75,24,16),glow);core.position.y=.9;fx.add(core);
+ const rings=[];for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(1+i*.48,.11-i*.018,10,64),glow);ring.rotation.x=Math.PI/2+(i*.22);ring.position.y=.25+i*.55;fx.add(ring);rings.push(ring);}
+ const beams=[];for(let i=0;i<12;i++){const beam=new THREE.Mesh(new THREE.CylinderGeometry(.035,.12,3.5,7),glow);beam.position.set(Math.cos(i*Math.PI/6)*1.4,1.15,Math.sin(i*Math.PI/6)*1.4);beam.rotation.z=Math.PI/2;beam.rotation.y=i*Math.PI/6;fx.add(beam);beams.push(beam);}
+ const started=performance.now();function animateBurst(){if(!fx.parent)return;const t=(performance.now()-started)/720;const scale=1+t*radius*.62;fx.scale.setScalar(scale);core.scale.setScalar(1+t*1.7);rings.forEach((r,i)=>{r.rotation.z+=.12+i*.035;r.rotation.x+=.035;});fx.traverse(o=>{if(o.material&&o.material.transparent===false){o.material.transparent=true;o.material.opacity=Math.max(0,1-t);}});if(t<1)requestAnimationFrame(animateBurst);else scene.remove(fx);}requestAnimationFrame(animateBurst);
+}
+function updateEnemies(dt){
+ const px=player.position.x,pz=player.position.z;
+ for(const e of enemies){const u=e.userData,dx=px-e.position.x,dz=pz-e.position.z,dist=Math.hypot(dx,dz);u.cool-=dt;
+  if(dist<19){if(dist>1.9){e.position.x+=dx/(dist||1)*u.speed*dt;e.position.z+=dz/(dist||1)*u.speed*.65*dt;}if(dist<2.3&&u.cool<=0){if(player.userData.defend<=0&&player.userData.inv<=0){player.userData.hp-=(u.elite?13:8)*(1-player.userData.defenceBonus*.055);player.userData.inv=.55;sfx('hurt');}u.cool=u.elite?1.1:1.45;}}
+  turnModel(u.model,Math.atan2(dx,dz),dt,Math.sin(gameTime*8)*.035);u.legs[0].rotation.x=Math.sin(gameTime*8)*.55;u.legs[1].rotation.x=-Math.sin(gameTime*8)*.55;
+  if(u.hitFlash>0){u.hitFlash-=dt;u.model.scale.setScalar(1.08);}else u.model.scale.setScalar(1);
+ }
+ enemies=enemies.filter(e=>{if(e.userData.hp<=0){scene.remove(e);score+=25;return false;}return true;});
+ if(enemies.length===0&&!boss){spawnBoss();say('The guardian has arrived!');}
+ if(boss){const u=boss.userData,dx=px-boss.position.x,dz=pz-boss.position.z,dist=Math.hypot(dx,dz);u.cool-=dt;
+  if(dist>2.9){boss.position.x+=dx/(dist||1)*u.speed*dt;boss.position.z+=dz/(dist||1)*u.speed*.65*dt;}
+  turnModel(u.model,Math.atan2(dx,dz),dt,Math.sin(gameTime*5)*.025);u.legs[0].rotation.x=Math.sin(gameTime*5)*.35;u.legs[1].rotation.x=-Math.sin(gameTime*5)*.35;
+  if(dist<4.3&&u.cool<=0){if(player.userData.defend<=0&&player.userData.inv<=0){player.userData.hp-=(18+level*1.8)*(1-player.userData.defenceBonus*.055);player.userData.inv=.8;sfx('hurt');}u.cool=1.65;}
+  $('bossFill').style.width=`${Math.max(0,u.hp/u.maxHp*100)}%`;
+  if(u.hp<=0){scene.remove(boss);boss=null;$('bossWrap').classList.add('hidden');sfx('win');say('Guardian defeated! World cleared!');finishLevel();}
+ }
+}
+function finishLevel(){running=false;showGameUI(false);const nextLevel=level+2;if(unlocked<nextLevel){unlocked=nextLevel;localStorage.setItem('sv3d_unlocked',String(unlocked));}
+ coins+=35+level*10;localStorage.setItem('sv3d_coins',String(coins));$('resultTitle').textContent=`LEVEL ${level+1} COMPLETE!`;$('resultText').textContent=`You protected ${worlds[level].name}. Score: ${score}. Reward: ${35+level*10} coins.`;
+ $('next').textContent=level===9?'FINISH ADVENTURE':'NEXT WORLD';$('next').disabled=level===9;show('result');
+}
+function gameOver(){running=false;showGameUI(false);$('resultTitle').textContent='YOUR HERO HAS FALLEN';$('resultText').textContent='The village still needs you. Try the level again and use your shield and special ability.';$('next').textContent='TRY AGAIN';$('next').disabled=false;$('next').onclick=()=>{startLevel();};show('result');}
+function updateCoins(dt){for(const c of collectibles){c.rotation.y+=dt*2.4;c.rotation.z+=dt*1.2;if(Math.abs(c.position.x-player.position.x)<.8&&Math.abs(c.position.y-(player.position.y+1.1))<1.5){scene.remove(c);c.userData.taken=true;coins++;localStorage.setItem('sv3d_coins',String(coins));score+=10;sfx('coin');}}
+ collectibles=collectibles.filter(c=>!c.userData.taken);$('scoreLabel').textContent=`SCORE ${score} · COINS ${coins}`;}
+function updateCamera(dt){const target=new THREE.Vector3(player.position.x*.34,6.2,14.5+player.position.z*.45);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x*.55,1.15,player.position.z*.45);}
+function updateHud(){const p=player.userData;$('heroLabel').textContent=heroData[chosen].label+' · ENERGY '+Math.floor(p.power)+'/'+p.maxPower;$('healthFill').style.width=`${Math.max(0,p.hp/p.maxHp*100)}%`;$('healthText').textContent=`HEALTH ${Math.max(0,Math.ceil(p.hp))}/${p.maxHp}`;}
+function loop(t){if(!running||paused)return;const dt=Math.min(.04,(t-last)/1000||.016);last=t;gameTime+=dt;movePlayer(dt);updateEnemies(dt);updateCoins(dt);updateCamera(dt);updateHud();if(player.userData.hp<=0){gameOver();return;}renderer.render(scene,camera);requestAnimationFrame(loop);}
+function render(){renderer.render(scene,camera);}
+function buildLevelButtons(){const grid=$('levelGrid');grid.innerHTML='';worlds.forEach((w,i)=>{const b=document.createElement('button');b.className='choice';b.disabled=i+1>unlocked;b.innerHTML=`<b>${i+1}</b><small>${w.name}</small>`;b.onclick=()=>{level=i;startLevel();};grid.appendChild(b);});}
+function buildHeroButtons(){const grid=$('heroGrid');grid.innerHTML='';Object.entries(heroData).forEach(([id,d])=>{const b=document.createElement('div');b.className='choice'+(id===chosen?' selected':'');b.innerHTML=`<div style="font-size:28px">🪵</div><b>${d.label}</b><small>${d.power}</small><small>HP ${d.hp}</small>`;b.onclick=()=>{chosen=id;buildHeroButtons();};grid.appendChild(b);});}
+$('enter').onclick=()=>{initAudio();show('menu');render();};
+$('levelsBtn').onclick=()=>{buildLevelButtons();show('levels');};
+$('upgradeBtn').onclick=()=>{refreshUpgradeUI();show('upgradePanel');};$('upgradeBack').onclick=()=>show('menu');
+$('buyDamage').onclick=()=>buyUpgrade('damage');$('buyHealth').onclick=()=>buyUpgrade('health');$('buyEnergy').onclick=()=>buyUpgrade('energy');$('buyDefence').onclick=()=>buyUpgrade('defence');
+$('heroesBtn').onclick=()=>{buildHeroButtons();show('heroes');};
+$('heroConfirm').onclick=()=>show('menu');$('heroBack').onclick=()=>show('menu');$('levelsBack').onclick=()=>show('menu');
+$('startBtn').onclick=()=>{level=Math.min(9,Math.max(0,unlocked-1));startLevel();};
+$('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent='SOUND: '+(soundOn?'ON':'OFF');if(soundOn)initAudio();};
+$('pause').onclick=()=>{if(!running)return;paused=true;showGameUI(false);show('pausePanel');};
+$('resume').onclick=()=>{show('menu');$('menu').classList.add('hidden');paused=false;running=true;last=performance.now();showGameUI(true);requestAnimationFrame(loop);};
+$('restart').onclick=()=>startLevel();$('quit').onclick=()=>{running=false;showGameUI(false);show('menu');};
+$('next').onclick=()=>{if(level<9){level++;startLevel();}else{show('menu');}};
+$('resultMenu').onclick=()=>{show('menu');};
+$('pause').addEventListener('click',()=>initAudio());
+$('startBtn').addEventListener('click',()=>initAudio());
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if([' ','arrowleft','arrowright','arrowup'].includes(k))e.preventDefault();if(k===' '||k==='arrowup')actionJump();if(k==='j')actionAttack();if(k==='k')actionDefend();if(k==='l')actionSpecial();if(k==='escape'&&running)$('pause').click();});
+window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-hold]').forEach(b=>{const k=b.dataset.hold;const on=e=>{e.preventDefault();initAudio();holds[k]=true;},off=e=>{e.preventDefault();holds[k]=false;};b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,off));});
+document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();({jump:actionJump,attack:actionAttack,defend:actionDefend,special:actionSpecial})[b.dataset.act]();}));
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));});
+buildWorld();render();
+</script>
+</body>
+</html>

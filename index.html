@@ -711,8 +711,8 @@ function startLevel(){
 }
 function movePlayer(dt){
  const p=player.userData;
- const left=keys.d||keys.arrowright||holds.left,right=keys.a||keys.arrowleft||holds.right;
- const forward=keys.s||holds.forward,back=keys.w||holds.back;
+ const left=keys.a||keys.arrowleft||holds.left,right=keys.d||keys.arrowright||holds.right;
+ const forward=keys.w||keys.arrowup||holds.forward,back=keys.s||keys.arrowdown||holds.back;
  let dx=(right?1:0)-(left?1:0),dz=(back?1:0)-(forward?1:0);
  // Keep arrow-up available as jump; W/S provide forward/back depth movement.
  const mag=Math.hypot(dx,dz);if(mag>1){dx/=mag;dz/=mag;}
@@ -745,7 +745,7 @@ function actionAttack(){if(!running||paused||!player)return;const p=player.userD
  if(hit)sfx('hit');
 }
 function actionDefend(){if(!running||paused||!player)return;const p=player.userData;p.defend=.96;p.power=Math.max(0,p.power-2);p.blockReady=true;sfx('block');}
-function actionDodge(){if(!running||paused||!player)return;const p=player.userData;if(p.dodgeCooldown>0)return;const dir=(keys.d||holds.left||keys.arrowright)?-1:(keys.a||holds.right||keys.arrowleft)?1:(Math.random()>.5?1:-1);player.position.x=THREE.MathUtils.clamp(player.position.x+dir*3.2,-25,25);p.inv=Math.max(p.inv,.48);p.dodgeTime=.28;p.dodgeCooldown=.85;sfx('whoosh');say('DODGE!');}
+function actionDodge(){if(!running||paused||!player)return;const p=player.userData;if(p.dodgeCooldown>0)return;const dir=(keys.a||holds.left||keys.arrowleft)?1:(keys.d||holds.right||keys.arrowright)?-1:(Math.random()>.5?1:-1);player.position.x=THREE.MathUtils.clamp(player.position.x+dir*3.2,-25,25);p.inv=Math.max(p.inv,.48);p.dodgeTime=.28;p.dodgeCooldown=.85;sfx('whoosh');say('DODGE!');}
 function actionSpecial(){if(!running||paused||!player)return;const p=player.userData;if(p.power<35){say('Not enough energy yet!');return;}p.power-=35;p.special=.9;sfx('special');
  const radius=chosen==='kingjbsmart'?16:chosen==='gideon'?14:chosen==='alfred'?10:chosen==='match'?13:chosen==='roundy'?11:12;
  const damage=(chosen==='kingjbsmart'?155:chosen==='gideon'?125:chosen==='alfred'?165:chosen==='match'?105:chosen==='roundy'?92:82)+upgrades.damage*12+upgrades.energy*5;

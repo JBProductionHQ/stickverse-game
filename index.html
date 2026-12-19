@@ -147,7 +147,7 @@ button:disabled{opacity:.38;cursor:not-allowed}
     </div>
   </div>
 </div>
-<div id="controlGuide" class="hidden">MOVE: A / D or ← / → · FORWARD/BACK: W / S · J ATTACK · K BLOCK · SPACE JUMP · Q / E DODGE · L POWER</div>
+<div id="controlGuide" class="hidden">MOVE: A / D or ← / → · FORWARD/BACK: W / S or ↑ / ↓ · J ATTACK · K BLOCK · SPACE JUMP · Q / E DODGE · L POWER</div>
 <button id="pause" class="hidden">Ⅱ</button>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
@@ -712,13 +712,24 @@ function startLevel(){
 function movePlayer(dt){
  const p=player.userData;
  const left=keys.a||keys.arrowleft||holds.left,right=keys.d||keys.arrowright||holds.right;
- const forward=keys.w||keys.arrowup||holds.forward,back=keys.s||keys.arrowdown||holds.back;
- // Camera looks toward the hero from the negative-Z side, so screen-left maps to positive world-X.
- let dx=(left?1:0)-(right?1:0),dz=(back?1:0)-(forward?1:0);
- // Keep arrow-up available as jump; W/S provide forward/back depth movement.
- const mag=Math.hypot(dx,dz);if(mag>1){dx/=mag;dz/=mag;}
- player.position.x+=dx*p.speed*dt;
- player.position.z+=dz*p.speed*.72*dt;
+ const forward=keys.w||keys.arrowup||holds.forward;
+ const back=keys.s||keys.arrowdown||holds.back;
+ // Use the camera's own screen-right and forward axes. In Three.js the
+ // camera looks along local -Z and its screen-right axis is local +X.
+ camera.updateMatrixWorld();
+ const screenRight=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);
+ screenRight.y=0;
+ if(screenRight.lengthSq()<0.0001)screenRight.set(1,0,0);
+ screenRight.normalize();
+ const viewForward=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
+ viewForward.y=0;
+ if(viewForward.lengthSq()<0.0001)viewForward.set(0,0,-1);
+ viewForward.normalize();
+ let moveX=(right?1:0)-(left?1:0),moveZ=(forward?1:0)-(back?1:0);
+ const mag=Math.hypot(moveX,moveZ);if(mag>1){moveX/=mag;moveZ/=mag;}
+ const moveVec=screenRight.multiplyScalar(moveX).add(viewForward.multiplyScalar(moveZ));
+ player.position.x+=moveVec.x*p.speed*dt;
+ player.position.z+=moveVec.z*p.speed*dt;
  if(Math.abs(dx)+Math.abs(dz)>.05)p.targetYaw=Math.atan2(-dx,dz);
  p.vy-=22*dt;player.position.y+=p.vy*dt;
  if(player.position.y<=0){if(!p.grounded&&p.vy< -5)sfx('land');player.position.y=0;p.vy=0;p.grounded=true;}
@@ -955,7 +966,7 @@ $('next').onclick=()=>{if(level<14){level++;startLevel();}else{show('menu');}};
 $('resultMenu').onclick=()=>{show('menu');};
 $('pause').addEventListener('click',()=>initAudio());
 $('startBtn').addEventListener('click',()=>initAudio());
-window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if([' ','arrowleft','arrowright','arrowup','arrowdown'].includes(k))e.preventDefault();if(k===' '||k==='arrowup')actionJump();if(k==='j')actionAttack();if(k==='k')actionDefend();if(k==='l')actionSpecial();if(k==='q'||k==='e')actionDodge();if(k==='escape'&&running)$('pause').click();});
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if([' ','arrowleft','arrowright','arrowup','arrowdown'].includes(k))e.preventDefault();if(k===' ')actionJump();if(k==='j')actionAttack();if(k==='k')actionDefend();if(k==='l')actionSpecial();if(k==='q'||k==='e')actionDodge();if(k==='escape'&&running)$('pause').click();});
 window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 document.querySelectorAll('[data-hold]').forEach(b=>{const k=b.dataset.hold;const on=e=>{e.preventDefault();initAudio();holds[k]=true;b.setPointerCapture?.(e.pointerId);},off=e=>{e.preventDefault();holds[k]=false;};b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>b.addEventListener(ev,off));});
 document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();({jump:actionJump,attack:actionAttack,defend:actionDefend,special:actionSpecial,dodge:actionDodge})[b.dataset.act]();}));
